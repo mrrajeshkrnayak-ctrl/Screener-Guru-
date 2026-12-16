@@ -812,29 +812,31 @@ document.addEventListener('click', e => {
   sel.value = v;
   if(v.startsWith('csv:')) showCsvCard(v.slice(4)); else renderCompany(v);
 });
-// Phase 2: live announcements panel (requires the Node backend at the same origin)
+// Phase 2: live announcements panel (static JSON refreshed by GitHub Actions)
 (function addLiveAnnouncementsPanel(){
   const panel=document.createElement('section');
   panel.id='sg-live-announcements';
   panel.style.cssText='margin:14px auto;padding:14px;max-width:1180px;border:1px solid var(--line,#ddd);border-radius:14px;background:var(--card,#fff);color:var(--text,inherit)';
-  panel.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>📡 नई घोषणाएँ — Screener Guru</b><div id="sg-live-status" style="font-size:12px;opacity:.75;margin-top:4px">Backend से कनेक्शन जाँचा जा रहा है…</div></div><button id="sg-live-refresh" type="button" style="padding:8px 12px;border-radius:8px;border:1px solid #888;background:transparent;color:inherit">Refresh</button></div><div id="sg-live-list" style="margin-top:12px;font-size:13px">लोड हो रहा है…</div>';
+  panel.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>📡 नई घोषणाएँ — Screener Guru</b><div id="sg-live-status" style="font-size:12px;opacity:.75;margin-top:4px">घोषणाएँ लोड हो रही हैं…</div></div><button id="sg-live-refresh" type="button" style="padding:8px 12px;border-radius:8px;border:1px solid #888;background:transparent;color:inherit">Refresh</button></div><div id="sg-live-list" style="margin-top:12px;font-size:13px">लोड हो रहा है…</div>';
   const header=document.querySelector('header');
   if(header) header.insertAdjacentElement('afterend',panel); else document.body.prepend(panel);
   async function load(){
     const status=panel.querySelector('#sg-live-status'), list=panel.querySelector('#sg-live-list');
     try{
-      const [health,data]=await Promise.all([fetch('/api/health').then(r=>{if(!r.ok)throw Error('Backend unavailable');return r.json()}),fetch('/api/announcements?limit=20').then(r=>{if(!r.ok)throw Error('API unavailable');return r.json()})]);
-      status.textContent=`Backend चालू · कुल दिख रही घोषणाएँ: ${data.count} · आखिरी जाँच: ${health.lastPollAt?new Date(health.lastPollAt).toLocaleString('hi-IN'):'अभी नहीं'}`;
-      if(!data.items.length){list.innerHTML='<div style="opacity:.8">अभी डेटाबेस में कोई घोषणा नहीं है। Backend में अनुमति-प्राप्त RSS feed URLs जोड़ने के बाद यहाँ नई घोषणाएँ दिखेंगी।</div>';return;}
-      list.innerHTML=data.items.map(x=>`<article style="padding:10px 0;border-top:1px solid var(--line,#ddd)"><div style="font-weight:650">${escapeHtml(x.title)}</div><div style="opacity:.75;font-size:12px;margin:4px 0">${escapeHtml(x.exchange)} · ${escapeHtml(x.category||'General')} · ${x.published_at?new Date(x.published_at).toLocaleString('hi-IN'):'तारीख उपलब्ध नहीं'}</div>${x.summary?`<div style="margin:4px 0">${escapeHtml(x.summary)}</div>`:''}${x.source_url?`<a href="${safeUrl(x.source_url)}" target="_blank" rel="noopener">मूल घोषणा देखें ↗</a>`:''}</article>`).join('');
-    }catch(e){status.textContent='Backend से कनेक्शन नहीं हुआ';list.innerHTML='<div>यह HTML अकेले खोलने पर लाइव अपडेट नहीं आएँगे। पहले backend चलाएँ और फिर http://localhost:3000 से वेबसाइट खोलें।</div>';}
+      const response=await fetch('./data/announcements.json?ts='+Date.now(),{cache:'no-store'});
+      if(!response.ok) throw Error('Announcement data not published yet');
+      const data=await response.json();
+      const items=Array.isArray(data.items)?data.items:[];
+      status.textContent='Exchange RSS · '+items.length+' घोषणाएँ · आखिरी अपडेट: '+(data.generated_at?new Date(data.generated_at).toLocaleString('hi-IN'):'उपलब्ध नहीं')+' · स्रोत: NSE/BSE';
+      if(!items.length){list.innerHTML='<div>अभी कोई घोषणा उपलब्ध नहीं है। अगली स्वचालित जाँच के बाद यहाँ अपडेट दिखेंगे।</div>';return;}
+      list.innerHTML=items.slice(0,30).map(x=>'<article style="padding:10px 0;border-top:1px solid var(--line,#ddd)"><div style="font-weight:650">'+escapeHtml(x.title)+'</div><div style="opacity:.75;font-size:12px;margin:4px 0">'+escapeHtml(x.exchange)+' · '+escapeHtml(x.category||'General')+' · '+(x.published_at?new Date(x.published_at).toLocaleString('hi-IN'):'तारीख उपलब्ध नहीं')+'</div>'+(x.summary?'<div style="margin:4px 0">'+escapeHtml(x.summary)+'</div>':'')+(x.source_url?'<a href="'+safeUrl(x.source_url)+'" target="_blank" rel="noopener">मूल घोषणा देखें ↗</a>':'')+'</article>').join('');
+    }catch(e){status.textContent='घोषणा डेटा अभी उपलब्ध नहीं';list.innerHTML='<div>डेटा कलेक्टर की पहली सफल जाँच का इंतज़ार है। कृपया थोड़ी देर बाद Refresh दबाएँ।</div>';}
   }
   function escapeHtml(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
   function safeUrl(v){try{const u=new URL(v);return ['http:','https:'].includes(u.protocol)?u.href:'#';}catch{return '#';}}
   panel.querySelector('#sg-live-refresh').addEventListener('click',load);
   load();
 })();
-
 buildMenu();
 showSection("home");
 </script>

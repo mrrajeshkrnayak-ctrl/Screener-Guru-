@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Screener Guru</title>
+<meta name="description" content="Screener Guru: stock screener for NSE, BSE and SME companies with events calendar, results, dividends, demergers, order book, announcements, AI investor call summary, management guidance and valuation.">
+<meta name="keywords" content="stock screener, NSE, BSE, SME stocks, dividend, quarterly results, order book, Graham valuation, investor call">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="Screener Guru">
+<meta property="og:description" content="Stock screener for NSE, BSE and SME companies.">
+<meta property="og:type" content="website">
+<meta name="claude:search" content="Screener Guru: a demo site for NSE, BSE and SME companies with company search, an events calendar, quarterly results, board meetings, a dividend table, demergers, order book, announcements, an AI call summary and a guidance comparison. All data is sample data.">
+<style>
+:root{--bg:#000000;--surface:#0f0f10;--text:#f3f4f6;--muted:#9ca3af;--line:#262626;--accent:#0d7a72;--accent-soft:#d7f5f1;--warn:#8a4b0b;--warn-soft:#fdf1d8;--up:#15803d;--down:#b91c1c;color-scheme:dark}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#000000;--surface:#0f0f10;--text:#f3f4f6;--muted:#9ca3af;--line:#262626;--accent:#0d9488;--accent-soft:#103a3a;--warn:#f5c04f;--warn-soft:#352a10;--up:#4ade80;--down:#f87171;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000000;--surface:#0f0f10;--text:#f3f4f6;--muted:#9ca3af;--line:#262626;--accent:#0d9488;--accent-soft:#103a3a;--warn:#f5c04f;--warn-soft:#352a10;--up:#4ade80;--down:#f87171;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;padding-bottom:env(safe-area-inset-bottom,0px)}
+header{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top,0px)}
+.wrap{max-width:1000px;margin:0 auto;padding:14px 16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-weight:700;font-size:1.2rem;letter-spacing:-.01em;animation:logoIn .9s cubic-bezier(.2,.7,.2,1) both}
+@keyframes logoIn{0%{opacity:0;transform:translateX(-14px)}100%{opacity:1;transform:translateX(0)}}
+@media (prefers-reduced-motion: reduce){.logo,.logo span{animation:none}}
+.logo span{display:inline-block;background:linear-gradient(90deg,#0d9488 0%,#5eead4 50%,#0d9488 100%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:guruShine 2.5s linear infinite,guruPop .9s .35s cubic-bezier(.2,1.4,.4,1) both;font-weight:900;font-style:italic;letter-spacing:.04em;font-size:1.18em;filter:drop-shadow(0 0 6px rgba(45,212,191,.45))}
+@keyframes guruPop{0%{opacity:0;transform:scale(.6) translateY(6px)}100%{opacity:1;transform:none}}
+.pro{font-size:.68rem;font-weight:700;background:#0d9488;color:#fff;padding:2px 7px;border-radius:6px;margin-left:6px;vertical-align:middle;letter-spacing:.04em}
+@keyframes guruShine{to{background-position:200% center}}
+@media (prefers-reduced-motion: reduce){.logo span{animation:none;background:none;color:#0d9488}}
+.search{flex:1;min-width:200px;max-width:380px;position:relative}
+.search input{width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
+.results{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:9;display:none;max-height:260px;overflow:auto}
+.results.open{display:block}
+.results button{display:block;width:100%;text-align:left;background:none;border:none;color:var(--text);padding:10px 12px;font:inherit;cursor:pointer;border-bottom:1px solid var(--line)}
+.results button:hover{background:var(--accent-soft)}
+nav{display:flex;gap:6px;margin-top:12px;overflow-x:auto;padding-bottom:4px}
+.menu{border:1px solid var(--line);background:var(--surface);color:var(--text);padding:7px 14px;border-radius:999px;cursor:pointer;font:inherit;font-size:.9rem;font-weight:800;white-space:nowrap}
+.menu.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:6px 0 16px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.stat b{display:block;font-size:1.4rem;color:#0d9488}
+.stat span{color:var(--text);font-size:.92rem;font-weight:700}
+h2{font-size:1.15rem;font-weight:800;margin:18px 0 10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--text);padding:6px 12px;border-radius:999px;cursor:pointer;font:inherit;font-size:.84rem}
+.chip.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.day{font-weight:600;color:var(--muted);font-size:.8rem;margin:16px 0 8px;text-transform:uppercase;letter-spacing:.04em}
+.co{font-weight:600}
+.meta{color:var(--muted);font-size:.85rem}
+.badge{display:inline-block;font-size:.72rem;padding:2px 8px;border-radius:6px;background:var(--accent-soft);color:var(--accent);font-weight:600;margin-right:6px}
+.up{color:var(--up);font-weight:600}.down{color:var(--down);font-weight:600}
+button.link{background:none;border:none;color:#16a34a;cursor:pointer;font:inherit;padding:0;text-align:left;text-decoration:underline}
+.notice{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 14px;font-size:.85rem;margin:18px 0}
+.tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:600px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:.8rem;background:var(--bg)}
+tr:last-child td{border-bottom:none}
+select{font:inherit;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text);width:100%;max-width:380px}
+.empty{color:var(--muted);padding:24px;text-align:center;border:1px dashed var(--line);border-radius:12px}
+.hidden{display:none}
+.barval{fill:var(--text);font-size:10px;font-weight:700}
+.bar{cursor:pointer}
+svg[aria-label="Share price chart"],svg[aria-label="P/E ratio chart"]{touch-action:none;cursor:crosshair}
+.bar:hover{opacity:.8}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:4px}
+.kgrid .stat{padding:10px 12px;border-left:3px solid #0d9488}
+.kgrid .stat b{font-size:1.05rem;color:#0d9488;display:block}
+.kgrid .stat span{color:var(--muted);font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.num{font-size:.7rem;font-weight:800;color:#0d9488;margin-right:3px;vertical-align:super}
+.menu.active .num{color:#fff}
+footer{color:var(--muted);font-size:.8rem;text-align:center;padding:18px 0 28px}
+@media (max-width:600px){
+  body{font-size:15px}
+  .wrap{padding:12px}
+  .logo{font-size:1.05rem}
+  .top{gap:8px}
+  .search{max-width:none;width:100%;order:3;min-width:0}
+  .search input,select,input{font-size:16px}
+  .menu{padding:9px 14px;min-height:42px}
+  .chip{padding:8px 12px;min-height:38px}
+  .card{padding:12px}
+  .kgrid{grid-template-columns:repeat(2,1fr)}
+  .stat{padding:12px}
+  .stat b{font-size:1.2rem}
+  h2{font-size:1.05rem}
+  table{min-width:520px}
+  svg text{font-size:10px}
+}
+@media (min-width:900px){
+  body{font-size:16px}
+  .wrap{max-width:1180px;padding:20px 28px}
+  .card{padding:16px 18px}
+  .hero{grid-template-columns:repeat(4,1fr);gap:14px}
+  .kgrid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+  .menu{padding:9px 18px;min-height:40px}
+  .chip{min-height:36px}
+  h2{font-size:1.25rem}
+  table{min-width:0}
+  select{max-width:480px}
+  .tablewrap{overflow:auto}
+}
+@media (hover:hover){
+  .menu:hover,.chip:hover{filter:brightness(1.08)}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="logo">Stock <span>Screener</span><small class="pro">Pro</small></div>
+      <div class="search">
+        <input id="q" type="search" placeholder="Search company, e.g. Nova" autocomplete="off">
+        <div id="qResults" class="results"></div>
+        <label class="chip" style="display:inline-block;margin-top:6px">Upload NSE/BSE company list (CSV)<input id="csvFile" type="file" accept=".csv" hidden></label> <span id="csvStatus" class="meta"></span>
+      </div>
+    </div>
+    <nav id="menu"></nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="sec-home" class="sec">
+    <div class="hero">
+      <div class="stat"><b id="sCompanies">0</b><span>Companies tracked (demo)</span></div>
+      <div class="stat"><b id="sEvents">0</b><span>Upcoming events</span></div>
+      <div class="stat"><b id="sDiv">0</b><span>Dividends this quarter</span></div>
+      <div class="stat"><b id="sGuid">0</b><span>Guidance changes</span></div>
+    </div>
+    
+    
+  </section>
+
+  <section id="sec-calendar" class="sec hidden">
+    <h2>Events Calendar</h2>
+    <div class="chips" id="exFilters"></div>
+    <div id="calList"></div>
+  </section>
+
+  <section id="sec-results" class="sec hidden">
+    <h2>Quarterly Results</h2>
+    <div id="resultsList"></div>
+  </section>
+
+  <section id="sec-board" class="sec hidden">
+    <h2>Board Meetings</h2>
+    <div id="boardList"></div>
+  </section>
+
+  <section id="sec-dividend" class="sec hidden">
+    <h2>Dividends</h2>
+    <div class="tablewrap"><table id="divTable"></table></div>
+  </section>
+
+  <section id="sec-demerger" class="sec hidden">
+    <h2>Demergers</h2>
+    <div id="demergerList"></div>
+  </section>
+
+  <section id="sec-order" class="sec hidden">
+    <h2>Order Book</h2>
+    <div id="orderList"></div>
+  </section>
+
+  <section id="sec-announcement" class="sec hidden">
+    <h2>Corporate Announcements</h2>
+    <div id="annList"></div>
+  </section>
+
+  <section id="sec-call" class="sec hidden">
+    <h2>AI Conference Call Analysis</h2>
+    <select class="coSel" aria-label="Choose company"></select>
+    <div id="callBox" style="margin-top:12px"></div>
+  </section>
+
+  <section id="sec-company" class="sec hidden">
+    <h2>Company Details</h2>
+    <input id="companyFilter" type="search" placeholder="Type company name to filter the list" style="width:100%;max-width:480px;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;margin-bottom:8px">
+    <select class="coSel" aria-label="Choose company"></select>
+    <div id="companyBox" style="margin-top:12px"></div>
+  </section>
+
+  <section id="sec-graham" class="sec hidden">
+    <div id="grahamBox"></div>
+  </section>
+
+  <section id="sec-next" class="sec hidden">
+    <h2>Next 7 days</h2>
+    <div id="homeList"></div>
+  </section>
+
+  <div class="notice">Demo only. All companies, numbers, guidance and AI summaries here are sample content. This is not investment advice. Check official filings and the exchange website before making any decision.</div>
+</main>
+<footer>Screener Guru · Demo data · NSE, BSE and SME</footer>
+
+<script>
+const SECTIONS = [
+  {id:"home", label:"Home"},
+  
+  {id:"call", label:"AI Conference Call Analysis"},
+  {id:"calendar", label:"Events Calendar"},
+  {id:"results", label:"Results", type:"results"},
+  {id:"board", label:"Board Meetings", type:"board"},
+  {id:"dividend", label:"Dividends"},
+  {id:"demerger", label:"Demergers", type:"demerger"},
+  {id:"order", label:"Order Book", type:"order"},
+  {id:"announcement", label:"Announcements", type:"announcement"},
+  {id:"graham", label:"Graham Valuation"},
+  {id:"about", label:"About"},
+];
+const TYPE_LABEL = {results:"Results", board:"Board Meeting", dividend:"Dividend", demerger:"Demerger", order:"Order Book", announcement:"Announcement", call:"Investor Call"};
+
+const companies = [
+  {id:"alpha", name:"Alpha Textiles Ltd", ex:"NSE", sector:"Textiles", mcap:"₹4,200 Cr"},
+  {id:"bharat", name:"Bharat Metals Ltd", ex:"BSE", sector:"Metals", mcap:"₹6,800 Cr"},
+  {id:"sunrise", name:"Sunrise Foods Ltd", ex:"SME", sector:"Food", mcap:"₹310 Cr"},
+  {id:"nova", name:"Nova Pharma Ltd", ex:"NSE", sector:"Pharma", mcap:"₹9,500 Cr"},
+  {id:"green", name:"Green Grid Power", ex:"BSE", sector:"Energy", mcap:"₹12,400 Cr"}
+];
+const co = id => companies.find(c => c.id === id);
+
+const YEARS = ['FY22','FY23','FY24','FY25','FY26'];
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const chartData = {
+  alpha:{price:[280,290,275,300,310,305,315,298,320,325,318,320], rev:[1800,1950,2100,2300,2500], pat:[150,170,190,205,220]},
+  bharat:{price:[480,495,510,500,520,530,515,525,540,535,545,540], rev:[3200,3600,4100,4700,5300], pat:[420,470,540,610,690]},
+  sunrise:{price:[70,72,75,73,80,78,85,82,88,86,90,88], rev:[180,210,240,275,310], pat:[12,15,18,22,25]},
+  nova:{price:[1000,1040,1080,1050,1100,1130,1120,1180,1200,1230,1215,1250], rev:[2600,2900,3300,3800,4300], pat:[480,560,650,760,900]},
+  green:{price:[560,570,590,585,600,605,595,612,620,608,615,610], rev:[2100,2300,2550,2800,3100], pat:[260,290,330,370,410]}
+};
+
+function lineSvg(vals, labels){
+  const w=600, h=180, p=30, min=Math.min(...vals), max=Math.max(...vals), span=(max-min)||1;
+  const pts = vals.map((v,i)=>[p + i*(w-2*p)/(vals.length-1), h-p-(v-min)/span*(h-2*p)]);
+  const path = pts.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ');
+  const dots = pts.map(q=>`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="3" fill="#0d7a72"/>`).join('');
+  const xl = labels.map((t,i)=>`<text x="${pts[i][0].toFixed(1)}" y="${h-8}" font-size="11" fill="#64707f" text-anchor="middle">${t}</text>`).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Share price chart"><path d="${path}" fill="none" stroke="#0d7a72" stroke-width="2.5"/>${dots}${xl}</svg>`;
+}
+
+function barSvg(series, labels){
+  const w=600, h=200, p=30, max=Math.max(...series.flatMap(s=>s.vals));
+  const gw=(w-2*p)/labels.length, bw=gw*0.32;
+  let bars = '';
+  labels.forEach((lab,i)=>{
+    series.forEach((s,j)=>{
+      const bh = s.vals[i]/max*(h-2*p), x = p + i*gw + gw*0.15 + j*(bw+4), y = h-p-bh;
+      bars += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${s.color}" class="bar" data-tip="${s.name}, ${labels[i]}: ₹${s.vals[i]} Cr"/><text class="barval" x="${(x+bw/2).toFixed(1)}" y="${(y-5).toFixed(1)}" text-anchor="middle">${s.vals[i]}</text>`;
+    });
+    bars += `<text x="${(p+i*gw+gw/2).toFixed(1)}" y="${h-8}" font-size="11" fill="#64707f" text-anchor="middle">${lab}</text>`;
+  });
+  const legend = series.map(s=>`<span style="color:${s.color};font-size:.82rem;margin-right:14px">&#9632; ${s.name}</span>`).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Revenue and profit chart">${bars}</svg><div>${legend}</div><div class="meta tipbox" style="margin-top:8px;min-height:1.4em">Tap a bar to see its value</div>`;
+}
+
+const BOND_YIELD = 7.0;
+const graham = {
+  alpha:{eps:17.3, g:8}, bharat:{eps:43.5, g:10}, sunrise:{eps:3.98, g:15}, nova:{eps:43.55, g:11}, green:{eps:40.13, g:6}
+};
+
+function grahamTable(){
+  const rows = companies.map(c => {
+    const x = graham[c.id], price = parseFloat(metrics[c.id].cmp.replace(/[₹,]/g, ''));
+    const v = x.eps * (8.5 + 2*x.g) * 4.4 / BOND_YIELD;
+    const diff = (v - price) / price * 100;
+    const tag = diff >= 0 ? '<span class="up">Undervalued</span>' : '<span class="down">Overvalued</span>';
+    return `<tr><td>${c.name}</td><td>₹${x.eps}</td><td>${x.g}%</td><td>₹${v.toFixed(0)}</td><td>${metrics[c.id].cmp}</td><td>${tag} (${diff>=0?'+':''}${diff.toFixed(0)}%)</td></tr>`;
+  }).join('');
+  return `<h2>Graham Valuation <span class="meta" style="font-weight:400">(sample)</span></h2><div class="tablewrap"><table><tr><th>Company</th><th>EPS</th><th>Growth (g)</th><th>Intrinsic value</th><th>Share price</th><th>Verdict</th></tr>${rows}</table></div><div class="meta" style="margin-top:8px">Formula: V = EPS × (8.5 + 2g) × 4.4 / Y, where Y = ${BOND_YIELD}%. A plus % means under-valued, a minus % means over-valued.</div>`;
+}
+
+function grahamBlock(id){
+  return grahamTable();
+}
+function grahamOld(id){
+  const x = graham[id], price = parseFloat(metrics[id].cmp.replace(/[₹,]/g, ''));
+  const v = x.eps * (8.5 + 2*x.g) * 4.4 / BOND_YIELD;
+  const diff = (v - price) / price * 100;
+  const tag = diff >= 0 ? '<span class="up">Undervalued</span>' : '<span class="down">Overvalued</span>';
+  return `<h2>Benjamin Graham Intrinsic Value <span class="meta" style="font-weight:400">(sample)</span></h2><div class="card"><div class="stat" style="margin-bottom:10px"><b>₹${v.toFixed(0)}</b><span>Intrinsic value</span></div><div class="meta">Formula: V = EPS × (8.5 + 2g) × 4.4 / Y</div><div class="meta">EPS ₹${x.eps} · Growth g ${x.g}% · Bond yield Y ${BOND_YIELD}%</div><div style="margin-top:8px">Share price ${metrics[id].cmp} vs value ₹${v.toFixed(0)}: ${tag} (${diff>=0?'+':''}${diff.toFixed(0)}%)</div></div>`;
+}
+
+const RANGES = [['1D',75,'9:15 AM'],['1W',35,'10 Dec'],['1M',30,'16 Nov'],['3M',60,'16 Sep'],['6M',90,'16 Jun'],['1Y',52,'Dec 2025'],['5Y',60,'2021'],['10Y',120,'2016'],['Max',180,'2011']];
+
+function genPrice(id, n){
+  const base = parseFloat(metrics[id].cmp.replace(/[₹,]/g, ''));
+  let seed = [...id].reduce((a,ch) => a + ch.charCodeAt(0), 0) + n, p = base * 0.8, arr = [];
+  for(let i = 0; i < n; i++){ seed = (seed * 9301 + 49297) % 233280; p = p * (1 + (seed / 233280 - 0.5) * 0.04); arr.push(p); }
+  const k = base / arr[n-1];
+  return arr.map(v => v * k);
+}
+
+function priceSvg(vals, start){
+  const w = 600, h = 200, p = 30, n = vals.length, min = Math.min(...vals), max = Math.max(...vals), span = (max - min) || 1;
+  const pts = vals.map((v,i) => [p + i*(w-2*p)/(n-1), h - p - (v-min)/span*(h-2*p)]);
+  const path = pts.map((q,i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' ');
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Share price chart"><path d="${path}" fill="none" stroke="#0d9488" stroke-width="2"/><text x="${p}" y="${h-8}" font-size="11" fill="#64707f">${start}</text><text x="${w-p}" y="${h-8}" font-size="11" fill="#64707f" text-anchor="end">Now</text><text x="${w-p}" y="14" font-size="11" fill="#64707f" text-anchor="end">${vals[n-1].toFixed(0)}</text><text x="${p}" y="14" font-size="11" fill="#64707f">High ${max.toFixed(0)} · Low ${min.toFixed(0)}</text></svg>`;
+}
+
+const LONG = 600;
+function ema(arr, p){ const k = 2/(p+1); let e = arr[0]; return arr.map(v => (e = v*k + e*(1-k))); }
+function longPrice(id){ return genPrice(id, LONG); }
+function longVol(id){
+  let seed = [...id].reduce((a,c) => a + c.charCodeAt(0), 0) + 77, out = [];
+  for(let i = 0; i < LONG; i++){ seed = (seed*9301 + 49297) % 233280; out.push(Math.round(50000 + (seed/233280) * 150000)); }
+  return out;
+}
+function longPE(id){
+  const base = parseFloat(metrics[id].pe);
+  let seed = [...id].reduce((a,c) => a + c.charCodeAt(0), 0) + 91, p = base * 0.9, out = [];
+  for(let i = 0; i < LONG; i++){ seed = (seed*9301 + 49297) % 233280; p = p * (1 + (seed/233280 - 0.5) * 0.02); out.push(p); }
+  const k = base / out[LONG-1];
+  return out.map(v => v * k);
+}
+
+function fiveYrStart(){
+  const d = new Date(), dt = new Date(d.getFullYear(), d.getMonth() - 59, 1);
+  return dt.toLocaleString('en-US', {month:'short'}) + ' ' + String(dt.getFullYear()).slice(-2);
+}
+
+function peBlock(id, n, start){
+  const pe = longPE(id).slice(-60), w = 600, h = 110, p = 20, N = pe.length;
+  const min = Math.min(...pe), max = Math.max(...pe), span = (max - min) || 1;
+  const d = pe.map((v,i) => (i ? 'L' : 'M') + (p + i*(w-2*p)/(N-1)).toFixed(1) + ' ' + (h - p - (v-min)/span*(h-2*p)).toFixed(1)).join(' ');
+  return `<div class="meta" style="margin-top:12px">P/E ratio, last 5 years (sample)</div><svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="P/E ratio chart"><path d="${d}" fill="none" stroke="#f43f5e" stroke-width="2"/>${pe.map((v,i) => `<rect data-i="${i}" data-x="${(p+i*(w-2*p)/(N-1)).toFixed(1)}" data-y="${(h-p-(v-min)/span*(h-2*p)).toFixed(1)}" data-v="${v.toFixed(1)}" width="1" height="1" fill="transparent"/>`).join('')}<text x="${p}" y="${h-4}" font-size="11" fill="#64707f">${fiveYrStart()}</text><text x="${w-p}" y="${h-4}" font-size="11" fill="#64707f" text-anchor="end">Now ${pe[N-1].toFixed(1)}</text></svg><div class="meta pebox" style="margin-top:6px;min-height:1.4em">Then: P/E ${pe[0].toFixed(1)} → Now: P/E ${pe[N-1].toFixed(1)}</div>`;
+}
+
+function chartPanel(id, idx, f){
+  const n = RANGES[idx][1], start = RANGES[idx][2], lp = longPrice(id);
+  const price = lp.slice(-n), e50 = ema(lp, 50).slice(-n), e200 = ema(lp, 200).slice(-n), vol = longVol(id).slice(-n);
+  const w = 600, h = 200, p = 30;
+  const all = [price].concat(f.ema50 ? [e50] : [], f.ema200 ? [e200] : []).flat();
+  const min = Math.min(...all), max = Math.max(...all), span = (max - min) || 1;
+  const X = i => p + i*(w-2*p)/(n-1), Y = v => h - p - (v-min)/span*(h-2*p);
+  const line = (vals, color, wd) => `<path d="${vals.map((v,i) => (i?'L':'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join(' ')}" fill="none" stroke="${color}" stroke-width="${wd}"/>`;
+  let svg = '';
+  if(f.vol){
+    const vmax = Math.max(...vol), bw = Math.max(1, (w-2*p)/n*0.55);
+    svg += vol.map((v,i) => `<rect x="${(X(i)-bw/2).toFixed(1)}" y="${(h-p-(v/vmax)*90).toFixed(1)}" width="${bw.toFixed(1)}" height="${((v/vmax)*90).toFixed(1)}" class="vbar" data-i="${i}" rx="2" fill="#16a34a" stroke="#15803d" stroke-width="0.5" opacity="0.85"/>`).join('');
+  }
+  svg += line(price, '#0d9488', 2);
+  if(f.ema50) svg += line(e50, '#22d3ee', 1.6);
+  if(f.ema200) svg += line(e200, '#f472b6', 1.6);
+  svg += `<text x="${p}" y="${h-8}" font-size="11" fill="#64707f">${start}</text><text x="${w-p}" y="${h-8}" font-size="11" fill="#64707f" text-anchor="end">Now ${price[n-1].toFixed(0)}</text>`;
+  const pe = longPE(id).slice(-n);
+  const extra = i => (f.ema50 ? ' · 50 EMA ₹' + e50[i].toFixed(0) : '') + (f.ema200 ? ' · 200 EMA ₹' + e200[i].toFixed(0) : '') + (f.pe ? ' · P/E ' + pe[i].toFixed(1) : '');
+  let hits = '';
+  const cw = Math.max(2, (w-2*p)/n);
+  for(let i = 0; i < n; i++){
+    hits += `<rect x="${(X(i)-cw/2).toFixed(1)}" y="0" width="${cw.toFixed(1)}" height="${h}" fill="transparent" class="pt" data-i="${i}" data-v="${price[i].toFixed(0)}" data-x="${X(i).toFixed(1)}" data-y="${Y(price[i]).toFixed(1)}" data-pt="Price ₹${price[i].toFixed(0)} · Volume ${vol[i].toLocaleString('en-IN')}${extra(i)}"/>`;
+  }
+  svg += hits;
+  let anch = '';
+  for(let i = 0; i < n; i++){
+    if(f.ema50) anch += `<rect data-i="${i}" data-x="${X(i).toFixed(1)}" data-y="${Y(e50[i]).toFixed(1)}" data-c="#22d3ee" width="1" height="1" fill="transparent"/>`;
+    if(f.ema200) anch += `<rect data-i="${i}" data-x="${X(i).toFixed(1)}" data-y="${Y(e200[i]).toFixed(1)}" data-c="#f472b6" width="1" height="1" fill="transparent"/>`;
+  }
+  svg += anch;
+  const legend = `<div class="meta" style="margin-top:6px"><span style="color:#0d9488">■ Price</span>${f.ema50?' <span style="color:#22d3ee">■ 50 EMA</span>':''}${f.ema200?' <span style="color:#f472b6">■ 200 EMA</span>':''}${f.vol?' <span style="color:#94a3b8">■ Volume</span>':''}${f.pe?' <span style="color:#f43f5e">■ P/E</span>':''}</div>`;
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Share price chart">${svg}</svg>${legend}<div class="meta ptbox" style="margin-top:6px;min-height:1.4em">Click on the chart to see price</div>${f.pe ? peBlock(id, n, start) : ''}`;
+}
+
+function readFlags(){
+  const els = [...document.querySelectorAll('[data-ind]')];
+  if(!els.length) return undefined;
+  const f = {ema50:false, ema200:false, vol:false, pe:false};
+  els.forEach(e => f[e.dataset.ind] = e.checked);
+  return f;
+}
+
+function priceBox(id, idx, f){
+  f = f || {ema50:false, ema200:false, vol:false, pe:false};
+  const chips = RANGES.map((r,i) => `<button class="chip ${i===idx?'active':''}" data-range="${i}" data-co="${id}">${r[0]}</button>`).join('');
+  const box = (key, label) => `<label class="chip"><input type="checkbox" data-ind="${key}" data-co="${id}" data-range="${idx}" ${f[key]?'checked':''} style="margin-right:4px">${label}</label>`;
+  return `<div class="chips">${chips}</div><div class="chips">${box('ema50','50 EMA')}${box('ema200','200 EMA')}${box('vol','Volume')}${box('pe','P/E ratio')}</div>${chartPanel(id, idx, f)}`;
+}
+
+function priceBoxOld(id, idx){
+  const chips = RANGES.map((r,i) => `<button class="chip ${i===idx?'active':''}" data-range="${i}" data-co="${id}">${r[0]}</button>`).join('');
+  return `<div class="chips">${chips}</div>${priceSvg(genPrice(id, RANGES[idx][1]), RANGES[idx][2])}`;
+}
+
+function lastFourQuarters(){
+  const d = new Date(), names = ['Mar','Jun','Sep','Dec'];
+  let y = d.getFullYear(), q = Math.floor(d.getMonth() / 3) - 1;
+  if(q < 0){ q = 3; y--; }
+  const out = [];
+  for(let i = 0; i < 5; i++){
+    out.unshift(names[q] + ' ' + String(y).slice(-2));
+    q--; if(q < 0){ q = 3; y--; }
+  }
+  return out;
+}
+function quarterLabels(N){
+  const names = ['Mar','Jun','Sep','Dec'], d = new Date();
+  let y = d.getFullYear(), q = Math.floor(d.getMonth() / 3) - 1;
+  if(q < 0){ q = 3; y--; }
+  const out = [];
+  for(let i = 0; i < N; i++){
+    out.unshift(names[q] + ' ' + String(y).slice(-2));
+    q--; if(q < 0){ q = 3; y--; }
+  }
+  return out;
+}
+
+function fullSeries(arr, n){
+  const out = arr.slice();
+  let seed = arr.length * 7 + Math.round(arr[0]);
+  while(out.length < n){
+    seed = (seed * 9301 + 49297) % 233280;
+    out.unshift(out[0] / (1 + 0.02 + (seed / 233280) * 0.02));
+  }
+  return out.map(v => Math.round(v));
+}
+
+function quarterBox(id, off){
+  const N = 20, maxOff = Math.floor((N - 5) / 4);
+  off = Math.max(0, Math.min(off, maxOff));
+  const rev = fullSeries(quarterly[id].rev, N), pat = fullSeries(quarterly[id].pat, N), labs = quarterLabels(N);
+  const end = N - 1 - off*4, start = end - 4, L = labs.slice(start, end + 1);
+  const series = [{name:'Revenue', vals:rev.slice(start, end+1), color:'#0d7a72'}, {name:'Net profit', vals:pat.slice(start, end+1), color:'#94a3b8'}];
+  const nav = `<div class="chips"><button class="chip" data-qid="${id}" data-qoff="${off+1}" ${off >= maxOff ? 'disabled' : ''}>◀ Earlier</button><button class="chip" data-qid="${id}" data-qoff="${off-1}" ${off <= 0 ? 'disabled' : ''}>Later ▶</button><span class="meta" style="align-self:center">${L[0]} – ${L[L.length-1]}</span></div>`;
+  return nav + barSvg(series, L);
+}
+
+const QLABELS = ['Q4 FY25','Q1 FY26','Q2 FY26','Q3 FY26','Q4 FY26','Q1 FY27','Q2 FY27','Q3 FY27'];
+const quarterly = {
+  alpha:{rev:[590,620,640,610,625,650,660,700], pat:[40,43,45,41,42,46,48,52]},
+  bharat:{rev:[1100,1200,1250,1300,1280,1350,1400,1450], pat:[150,160,170,175,172,185,190,200]},
+  sunrise:{rev:[62,68,70,75,73,78,82,88], pat:[3,4,4,5,4,5,5,6]},
+  nova:{rev:[920,980,1010,1050,1080,1120,1160,1200], pat:[200,210,220,230,240,250,262,275]},
+  green:{rev:[740,770,790,820,800,830,850,880], pat:[100,105,110,118,112,120,125,130]}
+};
+
+function annualBox(id, off){
+  const N = 12, maxOff = N - 5;
+  off = Math.max(0, Math.min(off, maxOff));
+  const rev = fullSeries(chartData[id].rev, N), pat = fullSeries(chartData[id].pat, N);
+  const labs = Array.from({length: N}, (_, i) => 'FY' + String(15 + i).padStart(2, '0'));
+  const end = N - 1 - off, start = end - 4, L = labs.slice(start, end + 1);
+  const series = [{name:'Revenue', vals:rev.slice(start, end+1), color:'#0d7a72'}, {name:'Net profit', vals:pat.slice(start, end+1), color:'#94a3b8'}];
+  const nav = `<div class="chips"><button class="chip" data-aid="${id}" data-aoff="${off+1}" ${off >= maxOff ? 'disabled' : ''}>◀ Earlier</button><button class="chip" data-aid="${id}" data-aoff="${off-1}" ${off <= 0 ? 'disabled' : ''}>Later ▶</button><span class="meta" style="align-self:center">${L[0]} – ${L[L.length-1]}</span></div>`;
+  return nav + barSvg(series, L);
+}
+
+function chartsBlock(id){
+  const d = chartData[id];
+  return `<h2>Share Price <span class="meta" style="font-weight:400">(sample)</span></h2><div class="card" id="priceBox">${priceBox(id, 5)}</div>` +
+    `<h2>Revenue and Net Profit, ₹ Cr <span class="meta" style="font-weight:400">(sample)</span></h2><div class="card">${annualBox(id, 0)}</div><h2>Quarterly Revenue and Profit, ₹ Cr <span class="meta" style="font-weight:400">(sample)</span></h2><div class="card">${quarterBox(id, 0)}</div>`;
+}
+
+const metrics = {
+  alpha:{cmp:"₹320", fv:"₹10", pe:"18.5", roe:"14%", roce:"17%", de:"0.4", ob:"₹820 Cr", dy:"0.8%", dps:"₹1.25"},
+  bharat:{cmp:"₹540", fv:"₹2", pe:"12.4", roe:"16%", roce:"19%", de:"0.6", ob:"₹1,450 Cr", dy:"1.5%", dps:"₹2.00"},
+  sunrise:{cmp:"₹88", fv:"₹10", pe:"22.1", roe:"11%", roce:"13%", de:"0.9", ob:"₹68 Cr", dy:"0%", dps:"—"},
+  nova:{cmp:"₹1,250", fv:"₹5", pe:"28.7", roe:"21%", roce:"25%", de:"0.1", ob:"₹340 Cr", dy:"0.7%", dps:"₹4.50"},
+  green:{cmp:"₹610", fv:"₹10", pe:"15.2", roe:"13%", roce:"15%", de:"1.2", ob:"₹2,100 Cr", dy:"2.3%", dps:"₹6.00"}
+};
+
+function metricsBlock(c, id){
+  const m = metrics[id];
+  const items = [["Market cap", c.mcap],["Share price", m.cmp],["Face value", m.fv],["P/E ratio", m.pe],["ROE", m.roe],["ROCE", m.roce],["Debt to equity", m.de],["Order book", m.ob],["Dividend yield", m.dy],["Dividend per share", m.dps],["EPS", "₹"+graham[id].eps],["Growth (g)", graham[id].g+"%"]];
+  return `<h2>Key Metrics <span class="meta" style="font-weight:400">(sample)</span></h2><div class="kgrid">${items.map(([l,v]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("")}</div>`;
+}
+
+const events = [
+  {date:"2026-12-18", company:"alpha", type:"results", text:"Q3 FY27 results"},
+  {date:"2026-12-18", company:"bharat", type:"board", text:"Board meeting: results and dividend to be considered"},
+  {date:"2026-12-19", company:"sunrise", type:"order", text:"New order worth ₹45 Cr received"},
+  {date:"2026-12-21", company:"nova", type:"dividend", text:"Final dividend announced"},
+  {date:"2026-12-22", company:"green", type:"demerger", text:"Proposed demerger of the power business"},
+  {date:"2026-12-23", company:"alpha", type:"call", text:"Investor Call: Q3 update"},
+  {date:"2026-12-23", company:"sunrise", type:"announcement", text:"Announcement of a new plant"}
+];
+
+const dividends = [
+  {company:"nova", ex:"NSE", kind:"Final", perShare:"₹4.50", record:"2027-01-02", pay:"2027-01-15"},
+  {company:"bharat", ex:"BSE", kind:"Interim", perShare:"₹2.00", record:"2026-12-28", pay:"2027-01-08"},
+  {company:"alpha", ex:"NSE", kind:"Final", perShare:"₹1.25", record:"2027-01-10", pay:"2027-01-24"},
+  {company:"green", ex:"BSE", kind:"Special", perShare:"₹6.00", record:"2027-02-01", pay:"2027-02-12"}
+];
+
+const details = {
+  alpha:{guidance:[{period:"FY27 — Previous", rev:"10–12%", margin:"14–15%", note:"Focus on expansion", dir:"cut"},{period:"FY27 — New", rev:"8–10%", margin:"13.5–14.5%", note:"Impact of higher raw material costs", dir:"cut"}], ai:"Sample AI summary: Management called demand strong but flagged pressure on margins. The new guidance is slightly lower than the previous one.", ann:["Date of Q3 results announced","Entry into a new export market"]},
+  bharat:{guidance:[{period:"FY27 — Previous", rev:"12–14%", margin:"11–12%", note:"Depends on new capacity"},{period:"FY27 — New", rev:"12–14%", margin:"11–12%", note:"No change"}], ai:"Sample AI summary: Guidance is unchanged. Management reiterated that new capacity will come on stream on time.", ann:["Date of board meeting"]},
+  sunrise:{guidance:[{period:"FY27 — Previous", rev:"20%", margin:"9%", note:"—"}], ai:"Sample AI summary: No call recording is available. This summary is based only on announcements.", ann:["New order","Plan for a new plant"]},
+  nova:{guidance:[{period:"FY27 — Previous", rev:"9–11%", margin:"22%", note:"—"},{period:"FY27 — New", rev:"10–12%", margin:"22–23%", note:"Growth expected from exports", dir:"up"}], ai:"Sample AI summary: Guidance has been raised slightly. Export demand was cited as the main reason.", ann:["Final dividend announced"]},
+  green:{guidance:[{period:"FY27 — Previous", rev:"15%", margin:"18%", note:"—"},{period:"FY27 — New", rev:"15%", margin:"18%", note:"To be reassessed after demerger"}], ai:"Sample AI summary: After the demerger, the two companies will have separate guidance. Shareholder approval is still pending.", ann:["Demerger proposal"]}
+};
+
+let exFilter = "All";
+const $ = id => document.getElementById(id);
+const fmtDate = s => new Date(s + "T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
+const byDate = (a,b) => a.date.localeCompare(b.date);
+const empty = msg => `<div class="empty">${msg}</div>`;
+
+function buildMenu(){
+  $("menu").innerHTML = SECTIONS.slice(0,1).map(s => `<button class="menu" data-sec="${s.id}">${s.label}</button>`).join('') + '<button class="menu" id="menuBtn">Menu ▾</button>';
+  document.querySelectorAll(".coSel").forEach(sel => {
+    sel.innerHTML = companies.map(c => `<option value="${c.id}">${c.name} (${c.ex})</option>`).join("");
+  });
+  $("sCompanies").textContent = companies.length;
+  $("sEvents").textContent = events.length;
+  $("sDiv").textContent = dividends.length;
+  $("sGuid").textContent = Object.values(details).filter(d => d.guidance.length > 1).length;
+}
+
+function showSection(id){
+  document.querySelectorAll(".sec").forEach(s => s.classList.toggle("hidden", s.id !== "sec-" + id && !(id === "home" && (s.id === "sec-company" || s.id === "sec-next"))));
+  document.querySelectorAll(".menu").forEach(b => b.classList.toggle("active", b.dataset.sec === id));
+  if(id === "home") renderHome();
+  if(id === "calendar"){ renderCalendar(); renderHome(); }
+  if(id === "dividend") renderDividends();
+  if(id === "graham") $("grahamBox").innerHTML = grahamTable() + '<div class="card" style="margin-top:14px"><b>Check any company</b><br><input id="gSearch" type="search" placeholder="Type company name, e.g. Nova" style="width:100%;max-width:380px;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;margin-top:6px"><div id="gResult" class="meta" style="margin-top:10px"></div></div>';
+  if(id === "call") renderCall(document.querySelector("#sec-call .coSel").value);
+  if(id === "home"){ const v = document.querySelector("#sec-company .coSel").value; if(v.startsWith('csv:')) showCsvCard(v.slice(4)); else renderCompany(v); }
+  const typed = SECTIONS.find(s => s.id === id && s.type);
+  if(typed) renderTyped(typed.type);
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function eventCard(e){
+  const c = co(e.company);
+  return `<div class="card"><div><span class="badge">${TYPE_LABEL[e.type]}</span><span class="badge">${c.ex}</span> <span class="meta">${fmtDate(e.date)}</span></div>
+  <div class="co"><button class="link" data-company="${c.id}">${c.name}</button></div><div class="meta">${e.text}</div></div>`;
+}
+
+function renderHome(){
+  const now = new Date("2026-12-16T00:00:00"), week = new Date("2026-12-23T23:59:59");
+  const list = events.filter(e => { const d = new Date(e.date + "T00:00:00"); return d >= now && d <= week; }).sort(byDate);
+  $("homeList").innerHTML = list.length ? list.map(eventCard).join("") : empty("No events in the next 7 days.");
+}
+
+function renderTyped(type){
+  const list = events.filter(e => e.type === type).sort(byDate);
+  const target = {results:"resultsList", board:"boardList", demerger:"demergerList", order:"orderList", announcement:"annList"}[type];
+  $(target).innerHTML = list.length ? list.map(eventCard).join("") : empty("No events in this category yet.");
+}
+
+function renderCalendar(){
+  $("exFilters").innerHTML = ["All","NSE","BSE","SME"].map(x =>
+    `<button class="chip ${exFilter===x?"active":""}" data-ex="${x}">${x}</button>`).join("");
+  const list = events.filter(e => exFilter==="All" || co(e.company).ex===exFilter).sort(byDate);
+  let html = "", last = "";
+  for(const e of list){
+    if(e.date !== last){ html += `<div class="day">${fmtDate(e.date)}</div>`; last = e.date; }
+    html += eventCard(e);
+  }
+  $("calList").innerHTML = html || empty("No events for this exchange.");
+}
+
+function renderDividends(){
+  if(!dividends.length){ $("divTable").outerHTML = empty("No dividends listed."); return; }
+  const head = `<tr><th>Company</th><th>Exchange</th><th>Type</th><th>Per share</th><th>Record date</th><th>Payment date</th></tr>`;
+  const rows = [...dividends].sort((a,b)=>a.record.localeCompare(b.record)).map(d => {
+    const c = co(d.company);
+    return `<tr><td><button class="link" data-company="${c.id}">${c.name}</button></td><td>${d.ex}</td><td>${d.kind}</td><td>${d.perShare}</td><td>${fmtDate(d.record)}</td><td>${fmtDate(d.pay)}</td></tr>`;
+  }).join("");
+  $("divTable").innerHTML = head + rows;
+}
+
+const guidanceExtra = {
+  alpha:{direction:'Lowered', capex:'₹120 Cr, mainly for dyeing unit', expansion:'Export markets (Middle East), 1 new plant', dividend:'Maintain payout', order:'Order book covers about 4 months', tone:'Cautious', said:'Demand and export pipeline', notSaid:'No FY28 target; no margin recovery timeline'},
+  bharat:{direction:'Maintained', capex:'₹600 Cr, new smelter line', expansion:'Capacity up 25% by Q2 FY28', dividend:'Progressive policy', order:'Order book covers about 6 months', tone:'Confident', said:'New capacity on schedule', notSaid:'Steel price outlook not quantified'},
+  sunrise:{direction:'Not guided', capex:'₹18 Cr, new plant', expansion:'Second plant planned for FY28', dividend:'Not declared', order:'Limited order visibility', tone:'Neutral', said:'Order inflow strong', notSaid:'No revenue target given'},
+  nova:{direction:'Raised', capex:'₹250 Cr, R&D and export facility', expansion:'Higher export share', dividend:'Consistent payout', order:'Strong export pipeline', tone:'Positive', said:'Export demand and pricing', notSaid:'Timing of new product approvals'},
+  green:{direction:'Maintained', capex:'₹900 Cr, renewable projects', expansion:'Solar and wind capacity addition', dividend:'Special payout planned', order:'Long-term power purchase agreements', tone:'Neutral', said:'Demerger timeline', notSaid:'Separate guidance for each entity after demerger'}
+};
+
+function guidanceBlockV2(id){
+  const d = details[id], e = guidanceExtra[id];
+  const prev = d.guidance[0], last = d.guidance[d.guidance.length - 1];
+  const dirCls = e.direction === 'Raised' ? 'up' : e.direction === 'Lowered' ? 'down' : '';
+  const rows = [
+    ['Did the outlook change?', '—', `<span class="${dirCls}">${e.direction}</span>`],
+    ['Sales growth expected', prev.rev, last.rev],
+    ['Profit margin', prev.margin, last.margin],
+    ['Money to spend (Capex)', '—', e.capex],
+    ['Growth plans', '—', e.expansion],
+    ['Dividend plan', '—', e.dividend],
+    ['Future orders', '—', e.order],
+    ['Mood of management', '—', e.tone],
+    ['What they said', '—', e.said],
+    ['What they did not say', '—', `<span class="down">${e.notSaid}</span>`]
+  ];
+  const body = rows.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+  return `<h2>Management Guidance <span class="meta" style="font-weight:400">(sample)</span></h2><div class="tablewrap"><table><tr><th>Topic</th><th>Before</th><th>Now</th></tr>${body}</table></div>`;
+}
+
+function guidanceBlock(id){
+  const d = details[id];
+  if(!d.guidance.length) return '';
+  const rows = d.guidance.map(x => `<tr><td>${x.period}</td><td class="${x.dir==='up'?'up':x.dir==='cut'?'down':''}">${x.rev}</td><td>${x.margin}</td><td>${x.note}</td></tr>`).join('');
+  return `<h2>Management Guidance <span class="meta" style="font-weight:400">(sample)</span></h2><div class="tablewrap"><table><tr><th>Period</th><th>Revenue growth</th><th>Margin</th><th>Note</th></tr>${rows}</table></div>`;
+}
+
+function renderCall(id){
+  const c = co(id), d = details[id];
+  $("callBox").innerHTML = `<div class="card"><div class="co">${c.name}</div><div class="meta">${d.ai}</div></div>${guidanceBlockV2(id)}`;
+}
+
+function renderCompany(id){
+  const c = co(id), d = details[id];
+  const up = events.filter(e => e.company === id).sort(byDate);
+  const g = d.guidance.length ? `<h2>Management Guidance</h2>
+    <div class="tablewrap"><table><tr><th>Period</th><th>Revenue growth</th><th>Margin</th><th>Note</th></tr>
+    ${d.guidance.map(x=>`<tr><td>${x.period}</td><td class="${x.dir==="up"?"up":x.dir==="cut"?"down":""}">${x.rev}</td><td>${x.margin}</td><td>${x.note}</td></tr>`).join("")}</table></div>` : "";
+  $("companyBox").innerHTML = `
+    <div class="card"><div class="co" style="font-size:1.1rem">${c.name}</div><div class="meta">${c.ex} · ${c.sector} · Market cap ${c.mcap}</div></div>
+    ${chartsBlock(id)}${metricsBlock(c, id)}<h2>Upcoming Events</h2>${up.length ? up.map(eventCard).join("") : empty("No events listed for this company.")}
+    
+    <h2>AI Conference Call Analysis</h2><div class="card">${d.ai}</div>
+    <h2>Corporate Announcements</h2>${d.ann.length ? d.ann.map(a=>`<div class="card">${a}</div>`).join("") : empty("No announcements.")}`;
+}
+
+// Company search
+$("q").addEventListener("input", e => {
+  const term = e.target.value.trim().toLowerCase();
+  const box = $("qResults");
+  if(!term){ box.classList.remove("open"); box.innerHTML = ""; return; }
+  const hits = companies.filter(c => c.name.toLowerCase().includes(term) || c.sector.toLowerCase().includes(term) || c.ex.toLowerCase().includes(term));
+  box.innerHTML = hits.length ? hits.map(c => `<button data-company="${c.id}">${c.name} <span class="meta">${c.ex} · ${c.sector}</span></button>`).join("") : `<div class="meta" style="padding:10px 12px">No match in sample data. Searching all NSE, BSE and SME stocks needs a live company list.</div>`;
+  const csvHits = csvList.filter(c => c.name.toLowerCase().includes(term) || c.sym.toLowerCase().includes(term)).slice(0, 30);
+  box.innerHTML += csvHits.map(c => `<button data-csv="${c.sym}">${c.name} <span class="meta">${c.ex} · ${c.sym}</span></button>`).join('');
+  box.classList.add("open");
+});
+document.addEventListener("click", e => { if(!e.target.closest(".search")) $("qResults").classList.remove("open"); });
+
+$("menu").addEventListener("click", e => { const b = e.target.closest("[data-sec]"); if(b) showSection(b.dataset.sec); });
+document.body.addEventListener("click", e => {
+  const ex = e.target.closest("[data-ex]");
+  if(ex){ exFilter = ex.dataset.ex; renderCalendar(); return; }
+  const cl = e.target.closest("[data-company]");
+  if(cl){
+    document.querySelectorAll("#sec-company .coSel").forEach(s => s.value = cl.dataset.company);
+    $("q").value = ""; $("qResults").classList.remove("open");
+    showSection("home");
+  }
+});
+document.querySelector("#sec-call .coSel").addEventListener("change", e => showCall(e.target.value));
+document.querySelector("#sec-company .coSel").addEventListener("change", e => { if(e.target.value.startsWith('csv:')) showCsvCard(e.target.value.slice(4)); else renderCompany(e.target.value); });
+
+document.addEventListener("input", e => {
+  if(e.target.id !== "gSearch") return;
+  const term = e.target.value.trim().toLowerCase(), out = $("gResult");
+  if(!term){ out.innerHTML = ""; return; }
+  const hits = companies.filter(c => c.name.toLowerCase().includes(term));
+  if(!hits.length){ out.innerHTML = "No match in sample data."; return; }
+  out.innerHTML = hits.map(c => {
+    const x = graham[c.id], price = parseFloat(metrics[c.id].cmp.replace(/[₹,]/g, '')), v = x.eps * (8.5 + 2*x.g) * 4.4 / BOND_YIELD, diff = (v - price) / price * 100;
+    const verdict = diff >= 0 ? '<span class="up">Under value</span>' : '<span class="down">Over value</span>';
+    return `<div style="margin-bottom:8px"><b>${c.name}</b>: ${verdict}. Intrinsic value ₹${v.toFixed(0)}, share price ${metrics[c.id].cmp} (${diff>=0?'+':''}${diff.toFixed(0)}%)</div>`;
+  }).join('');
+});
+document.body.addEventListener("click", e => { const b = e.target.closest("[data-range]"); if(!b) return; $("priceBox").innerHTML = priceBox(b.dataset.co, +b.dataset.range, readFlags()); });
+document.body.addEventListener("click", e => { const bar = e.target.closest("[data-tip]"); if(!bar) return; const box = bar.closest(".card").querySelector(".tipbox"); if(box) box.textContent = bar.dataset.tip; });
+document.body.addEventListener("click", e => { const qb = e.target.closest("[data-qoff]"); if(!qb || qb.disabled) return; qb.closest(".card").innerHTML = quarterBox(qb.dataset.qid, +qb.dataset.qoff); });
+document.body.addEventListener("click", e => { const ab = e.target.closest("[data-aoff]"); if(!ab || ab.disabled) return; ab.closest(".card").innerHTML = annualBox(ab.dataset.aid, +ab.dataset.aoff); });
+document.body.addEventListener("change", e => { if(!e.target.dataset || !e.target.dataset.ind) return; $("priceBox").innerHTML = priceBox(e.target.dataset.co, +e.target.dataset.range, readFlags()); });
+document.body.addEventListener("click", e => { const pt = e.target.closest("[data-pt]"); if(!pt) return; const box = pt.closest(".card").querySelector(".ptbox"); if(box) box.textContent = pt.dataset.pt; const svg = pt.closest('svg'); svg.querySelectorAll('.marker').forEach(el => el.remove()); svg.insertAdjacentHTML('beforeend', `<g class="marker" pointer-events="none"><line x1="${pt.dataset.x}" x2="${pt.dataset.x}" y1="0" y2="200" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 3"/><circle cx="${pt.dataset.x}" cy="${pt.dataset.y}" r="5" fill="#f59e0b" stroke="#ffffff" stroke-width="1.5"/></g>`); });
+let chartDrag = null;
+function thenPill(svg, best, prefix){
+  const first = svg.querySelector('[data-i="0"][data-v]');
+  const val = first ? first.dataset.v : '';
+  const bx = +best.dataset.x, by = +best.dataset.y, W = svg.viewBox.baseVal.width;
+  const rx = Math.max(4, Math.min(W - 124, bx - 59)), ry = Math.max(4, by - 30);
+  return `<g pointer-events="none"><text x="${rx + 8}" y="${ry + 14}" font-size="11" font-weight="700" fill="#ffffff">${prefix}${val}</text></g>`;
+}
+
+function showPE(svg, clientX){
+  const pts = [...svg.querySelectorAll('[data-i][data-x]')];
+  if(!pts.length) return;
+  const r = svg.getBoundingClientRect(), x = (clientX - r.left) / r.width * svg.viewBox.baseVal.width;
+  let best = null, bd = Infinity;
+  pts.forEach(p => { const d = Math.abs(+p.dataset.x - x); if(d < bd){ bd = d; best = p; } });
+  svg.querySelectorAll('.marker').forEach(el => el.remove());
+  svg.insertAdjacentHTML('beforeend', `<g class="marker" pointer-events="none"><line x1="${best.dataset.x}" x2="${best.dataset.x}" y1="0" y2="${svg.viewBox.baseVal.height}" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="4 3"/><circle cx="${best.dataset.x}" cy="${best.dataset.y}" r="5" fill="#f43f5e" stroke="#ffffff" stroke-width="1.5"/>${thenPill(svg, best, 'P/E ')}</g>`);
+  const box = svg.closest('.card') && svg.closest('.card').querySelector('.pebox');
+  if(box) box.textContent = `Then: P/E ${pts[0].dataset.v} → Now: P/E ${pts[pts.length-1].dataset.v}`;
+}
+function showAt(svg, clientX){
+  const primary = (svg.closest('.card') && svg.closest('.card').querySelector('svg[aria-label="Share price chart"]')) || svg;
+  const pts = primary.querySelectorAll('.pt');
+  if(!pts.length) return;
+  const r = primary.getBoundingClientRect(), x = (clientX - r.left) / r.width * primary.viewBox.baseVal.width;
+  let best = null, bd = Infinity;
+  pts.forEach(p => { const d = Math.abs(+p.dataset.x - x); if(d < bd){ bd = d; best = p; } });
+  const i = best.dataset.i, card = primary.closest('.card');
+  const box = card.querySelector('.ptbox');
+  if(box) box.textContent = `Then: ₹${pts[0].dataset.v} → Now: ₹${pts[pts.length-1].dataset.v}`;
+  card.querySelectorAll('svg').forEach(s => {
+    s.querySelectorAll('.marker').forEach(el => el.remove());
+    s.querySelectorAll('.vbar').forEach(b => { const on = b.dataset.i === i; b.setAttribute('fill', on ? '#f59e0b' : '#16a34a'); b.setAttribute('opacity', on ? '1' : '0.85'); });
+    const anchors = [...s.querySelectorAll(`[data-i="${i}"][data-y]`)];
+    const t = anchors[0];
+    if(!t) return;
+    s.insertAdjacentHTML('beforeend', `<g class="marker" pointer-events="none"><line x1="${t.dataset.x}" x2="${t.dataset.x}" y1="0" y2="${s.viewBox.baseVal.height}" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 3"/>${anchors.map(a => `<circle cx="${a.dataset.x}" cy="${a.dataset.y}" r="5" fill="${a.dataset.c || '#16a34a'}" stroke="#ffffff" stroke-width="1.5"/>`).join('')}${thenPill(s, t, '₹')}</g>`);
+  });
+}
+
+function showAtOld(svg, clientX){
+  const pts = svg.querySelectorAll('.pt');
+  if(!pts.length) return;
+  const r = svg.getBoundingClientRect(), x = (clientX - r.left) / r.width * svg.viewBox.baseVal.width;
+  let best = null, bd = Infinity;
+  pts.forEach(p => { const d = Math.abs(+p.dataset.x - x); if(d < bd){ bd = d; best = p; } });
+  const card = svg.closest('.card'), box = card && card.querySelector('.ptbox');
+  if(box) box.textContent = best.dataset.pt;
+  svg.querySelectorAll('.marker').forEach(el => el.remove());
+  svg.insertAdjacentHTML('beforeend', `<g class="marker" pointer-events="none"><line x1="${best.dataset.x}" x2="${best.dataset.x}" y1="0" y2="200" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 3"/><circle cx="${best.dataset.x}" cy="${best.dataset.y}" r="5" fill="#f59e0b" stroke="#ffffff" stroke-width="1.5"/></g>`);
+}
+document.addEventListener('pointerdown', e => {
+  const svg = e.target.closest && e.target.closest('svg[aria-label="Share price chart"], svg[aria-label="P/E ratio chart"]');
+  if(svg){ chartDrag = svg; if(svg.getAttribute('aria-label') === 'P/E ratio chart') showPE(svg, e.clientX); else showAt(svg, e.clientX); }
+});
+document.addEventListener('pointermove', e => { if(chartDrag){ if(chartDrag.getAttribute('aria-label') === 'P/E ratio chart') showPE(chartDrag, e.clientX); else showAt(chartDrag, e.clientX); } });
+document.addEventListener('pointerup', () => { chartDrag = null; });
+document.addEventListener('pointercancel', () => { chartDrag = null; });
+document.body.addEventListener("click", e => { const bar = e.target.closest(".bar[data-tip]"); if(!bar) return; bar.closest(".card").querySelectorAll(".bar").forEach(b => { const orig = b.dataset.tip.startsWith("Revenue") ? "#0d7a72" : "#94a3b8"; b.setAttribute("fill", b === bar ? "#ffffff" : orig); b.setAttribute("stroke", b === bar ? "#94a3b8" : "none"); }); });
+let csvList = [];
+document.addEventListener('change', async e => {
+  if(e.target.id !== 'csvFile') return;
+  const f = e.target.files[0]; if(!f) return;
+  const lines = (await f.text()).split(/\r?\n/).filter(Boolean);
+  const head = lines[0].split(',').map(h => h.trim().replace(/"/g, '').toUpperCase());
+  const si = head.findIndex(h => ['SYMBOL','SCRIP CODE','SECURITY ID','SECURITY CODE'].includes(h));
+  const ni = head.findIndex(h => h.includes('NAME'));
+  const ex = head.includes('SYMBOL') ? 'NSE' : 'BSE';
+  csvList = lines.slice(1).map(l => { const c = l.split(',').map(x => x.replace(/"/g, '').trim()); return {sym: c[si] || '', name: c[ni] || '', ex}; }).filter(x => x.sym && x.name);
+  $("csvStatus").textContent = `${csvList.length} companies loaded (${ex})`;
+});
+document.body.addEventListener('click', e => {
+  const cs = e.target.closest('[data-csv]'); if(!cs) return;
+  const item = csvList.find(c => c.sym === cs.dataset.csv); if(!item) return;
+  $("q").value = ''; $("qResults").classList.remove('open');
+  document.querySelectorAll('.sec').forEach(s => s.classList.toggle('hidden', s.id !== 'sec-company'));
+  document.querySelectorAll('.menu').forEach(b => b.classList.remove('active'));
+  $("companyBox").innerHTML = `<div class="card"><div class="co" style="font-size:1.1rem">${item.name}</div><div class="meta">${item.ex} · Symbol ${item.sym}</div></div><div class="notice">Price, P/E, results and other financial data for this company are not connected yet. They need a live data source.</div>`;
+});
+function showCsvCard(sym){
+  const item = csvList.find(c => c.sym === sym);
+  if(!item) return;
+  $("companyBox").innerHTML = `<div class="card"><div class="co" style="font-size:1.1rem">${item.name}</div><div class="meta">${item.ex} · Symbol ${item.sym}</div></div><div class="notice">Price, P/E, results and other financial data for this company are not connected yet. They need a live data source.</div>`;
+}
+document.addEventListener('input', e => {
+  if(e.target.id !== 'companyFilter') return;
+  const term = e.target.value.trim().toLowerCase(), sel = document.querySelector('#sec-company .coSel');
+  const list = companies.filter(c => c.name.toLowerCase().includes(term) || c.ex.toLowerCase().includes(term));
+  const csv = csvList.filter(c => c.name.toLowerCase().includes(term) || c.sym.toLowerCase().includes(term)).slice(0, 200);
+  sel.innerHTML = list.map(c => `<option value="${c.id}">${c.name} (${c.ex})</option>`).join('') + csv.map(c => `<option value="csv:${c.sym}">${c.name} (${c.ex})</option>`).join('');
+  if(!sel.options.length){ $("companyBox").innerHTML = '<div class="empty">No company found.</div>'; return; }
+  matchBox().innerHTML = term ? [...sel.options].map(o => `<button class="menu" data-company-pick="${o.value}" style="margin:4px 6px 4px 0">${o.text}</button>`).join('') : '';
+  const first = sel.value;
+  if(first.startsWith('csv:')) showCsvCard(first.slice(4)); else renderCompany(first);
+});
+function showCall(v){
+  if(v.startsWith('csv:')){
+    const item = csvList.find(c => c.sym === v.slice(4));
+    if(item) $("callBox").innerHTML = `<div class="card"><div class="co" style="font-size:1.1rem">${item.name}</div><div class="meta">${item.ex} · Symbol ${item.sym}</div></div><div class="notice">Call summary and guidance for this company are not connected yet. They need a live data source.</div>`;
+    return;
+  }
+  renderCall(v);
+}
+document.querySelector('#sec-call .coSel').insertAdjacentHTML('beforebegin', '<input id="callFilter" type="search" placeholder="Type company name to search" style="width:100%;max-width:480px;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;margin-bottom:8px">');
+document.addEventListener('input', e => {
+  if(e.target.id !== 'callFilter') return;
+  const term = e.target.value.trim().toLowerCase(), sel = document.querySelector('#sec-call .coSel');
+  const list = companies.filter(c => c.name.toLowerCase().includes(term) || c.ex.toLowerCase().includes(term));
+  const csv = csvList.filter(c => c.name.toLowerCase().includes(term) || c.sym.toLowerCase().includes(term)).slice(0, 200);
+  sel.innerHTML = list.map(c => `<option value="${c.id}">${c.name} (${c.ex})</option>`).join('') + csv.map(c => `<option value="csv:${c.sym}">${c.name} (${c.ex})</option>`).join('');
+  if(!sel.options.length){ $("callBox").innerHTML = '<div class="empty">No company found.</div>'; return; }
+  showCall(sel.value);
+});
+const nx = document.getElementById('sec-next');
+document.getElementById('sec-calendar').append(...nx.children);
+nx.remove();
+document.querySelector('#sec-calendar').prepend(document.querySelector('#sec-home .hero'));
+const aboutSec = document.createElement('section');
+aboutSec.id = 'sec-about';
+aboutSec.className = 'sec hidden';
+aboutSec.innerHTML = '<div class="card"><div class="co" style="font-size:1.15rem">Rajesh Preet</div><div class="meta">Screener Guru</div></div>' + '<h2>About Screener Guru</h2><p class="meta">Screener Guru is a stock screener for NSE, BSE and SME companies. It brings together events, results, dividends, demergers, order book, announcements, investor call summaries, management guidance and valuation in one place.</p>' + '<h2>What you can do</h2><div class="card"><b>Home:</b> company search and the next 7 days of events.<br><b>Events and results:</b> calendar, results, board meetings, demergers, order book and announcements.<br><b>Dividends:</b> a table of dividend amounts and dates.<br><b>AI Conference Call Analysis:</b> call summary and management guidance.<br><b>Graham Valuation:</b> checks whether a stock looks under or over value.</div>' + '<h2>Important</h2><div class="notice">All financial data, charts, guidance and AI summaries on this site are sample data. This is not investment advice. Check official filings and the exchange website before any decision.</div>' + '<h2>Upload company list</h2><p class="meta">Download the company list (CSV) from NSE or BSE, then upload it here. The uploaded list adds company names and symbols to search. Prices and financial data need a live data source.</p><div id="aboutUpload" style="margin-top:10px"></div>';
+document.querySelector('main').appendChild(aboutSec);
+$("aboutUpload").append(document.querySelector('.search label'), $("csvStatus"));
+const menuPanel = document.createElement('div');
+menuPanel.id = 'menuPanel';
+menuPanel.className = 'results';
+menuPanel.style.cssText = 'position:fixed;left:16px;right:16px;max-width:420px;max-height:70vh;overflow:auto;z-index:20';
+menuPanel.innerHTML = SECTIONS.slice(1).map((s,i) => `<button data-sec="${s.id}">${i+2}. ${s.label}</button>`).join('');
+document.body.appendChild(menuPanel);
+document.addEventListener('click', e => {
+  if(e.target.closest('#menuBtn')){
+    menuPanel.style.top = (document.querySelector('header').getBoundingClientRect().bottom + 6) + 'px';
+    menuPanel.classList.toggle('open');
+    return;
+  }
+  const pb = e.target.closest('#menuPanel [data-sec]');
+  if(pb){ menuPanel.classList.remove('open'); showSection(pb.dataset.sec); return; }
+  if(!e.target.closest('#menuPanel')) menuPanel.classList.remove('open');
+});
+function matchBox(){
+  let m = document.getElementById('companyMatches');
+  if(!m){ m = document.createElement('div'); m.id = 'companyMatches'; m.style.margin = '8px 0'; $("companyFilter").after(m); }
+  return m;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-company-pick]'); if(!b) return;
+  const v = b.dataset.companyPick, sel = document.querySelector('#sec-company .coSel');
+  sel.value = v;
+  if(v.startsWith('csv:')) showCsvCard(v.slice(4)); else renderCompany(v);
+});
+// Phase 2: live announcements panel (requires the Node backend at the same origin)
+(function addLiveAnnouncementsPanel(){
+  const panel=document.createElement('section');
+  panel.id='sg-live-announcements';
+  panel.style.cssText='margin:14px auto;padding:14px;max-width:1180px;border:1px solid var(--line,#ddd);border-radius:14px;background:var(--card,#fff);color:var(--text,inherit)';
+  panel.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>📡 नई घोषणाएँ — Screener Guru</b><div id="sg-live-status" style="font-size:12px;opacity:.75;margin-top:4px">Backend से कनेक्शन जाँचा जा रहा है…</div></div><button id="sg-live-refresh" type="button" style="padding:8px 12px;border-radius:8px;border:1px solid #888;background:transparent;color:inherit">Refresh</button></div><div id="sg-live-list" style="margin-top:12px;font-size:13px">लोड हो रहा है…</div>';
+  const header=document.querySelector('header');
+  if(header) header.insertAdjacentElement('afterend',panel); else document.body.prepend(panel);
+  async function load(){
+    const status=panel.querySelector('#sg-live-status'), list=panel.querySelector('#sg-live-list');
+    try{
+      const [health,data]=await Promise.all([fetch('/api/health').then(r=>{if(!r.ok)throw Error('Backend unavailable');return r.json()}),fetch('/api/announcements?limit=20').then(r=>{if(!r.ok)throw Error('API unavailable');return r.json()})]);
+      status.textContent=`Backend चालू · कुल दिख रही घोषणाएँ: ${data.count} · आखिरी जाँच: ${health.lastPollAt?new Date(health.lastPollAt).toLocaleString('hi-IN'):'अभी नहीं'}`;
+      if(!data.items.length){list.innerHTML='<div style="opacity:.8">अभी डेटाबेस में कोई घोषणा नहीं है। Backend में अनुमति-प्राप्त RSS feed URLs जोड़ने के बाद यहाँ नई घोषणाएँ दिखेंगी।</div>';return;}
+      list.innerHTML=data.items.map(x=>`<article style="padding:10px 0;border-top:1px solid var(--line,#ddd)"><div style="font-weight:650">${escapeHtml(x.title)}</div><div style="opacity:.75;font-size:12px;margin:4px 0">${escapeHtml(x.exchange)} · ${escapeHtml(x.category||'General')} · ${x.published_at?new Date(x.published_at).toLocaleString('hi-IN'):'तारीख उपलब्ध नहीं'}</div>${x.summary?`<div style="margin:4px 0">${escapeHtml(x.summary)}</div>`:''}${x.source_url?`<a href="${safeUrl(x.source_url)}" target="_blank" rel="noopener">मूल घोषणा देखें ↗</a>`:''}</article>`).join('');
+    }catch(e){status.textContent='Backend से कनेक्शन नहीं हुआ';list.innerHTML='<div>यह HTML अकेले खोलने पर लाइव अपडेट नहीं आएँगे। पहले backend चलाएँ और फिर http://localhost:3000 से वेबसाइट खोलें।</div>';}
+  }
+  function escapeHtml(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  function safeUrl(v){try{const u=new URL(v);return ['http:','https:'].includes(u.protocol)?u.href:'#';}catch{return '#';}}
+  panel.querySelector('#sg-live-refresh').addEventListener('click',load);
+  load();
+})();
+
+buildMenu();
+showSection("home");
+</script>
+</body>
+</html>

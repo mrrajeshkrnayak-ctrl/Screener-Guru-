@@ -1,0 +1,15 @@
+{
+  "generated_at": null,
+  "sources": [
+    {
+      "exchange": "NSE",
+      "url": "https://archives.nseindia.com/content/RSS/Online_announcements.xml"
+    },
+    {
+      "exchange": "BSE",
+      "url": "https://www.bseindia.com/data/xml/announcements.aspx"
+    }
+  ],
+  "items": [],
+  "note": "Waiting for the first successful scheduled collection. Verify important disclosures in the original exchange filing."
+}
